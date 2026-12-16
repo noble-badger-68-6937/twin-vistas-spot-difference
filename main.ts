@@ -1,12 +1,17 @@
-// Twin Vistas — a spot-the-difference game of four hand-drawn twin
-// scenes (Sunken Temple Reef, Oasis Bazaar, Sky-Island Workshop,
-// Emerald Glasshouse), procedural canvas art and WebAudio synth, no
-// network, no libraries. Entry for make.fun's
-// best-spot-the-difference-game bounty: this program copies game/ and
-// screenshots/ beside it to /output and writes /output/dossier.json
-// with the vendored make.fun library, as the kit starter's hand-in
-// does. Serve locally with `node serve.ts`; outside the grader,
-// MAKEFUN_OUTPUT_DIR stands in for /output:
+// Twin Vistas — Spot the Difference (make.fun best-spot-the-difference-game-20261216-0400).
+// Four procedurally painted twin vistas (Sunken Temple Reef, Oasis Bazaar,
+// Sky-Island Workshop, Emerald Glasshouse); click either picture to mark the
+// 9-10 differences hiding in each pair. The game is this directory's game/
+// folder, plain static files a desktop browser loads offline (game/index.html
+// and its ES modules, no library, no images, no network request), and this
+// program hands it in: it copies game/ and screenshots/ from beside this file
+// to /output and writes /output/dossier.json, the summary the judge reads,
+// with the vendored make.fun library.
+//
+// Serve it locally with `node serve.ts`, then open http://localhost:8080.
+// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
@@ -38,7 +43,7 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
-  console.log('Twin Vistas: game/, screenshots/ and dossier.json written to output.');
+  console.log('Twin Vistas: dossier written to ' + join(out, 'dossier.json'));
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The

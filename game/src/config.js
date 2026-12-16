@@ -1,74 +1,111 @@
-// Twin Vistas — geometry, scenes, differences, scoring.
-export const VIEW = { w: 1280, h: 720 };
-export const PANEL = { w: 608, h: 566, y: 80, leftX: 16, rightX: 656 };
-export const SCORE = {
-  find: 150, comboStep: 25, wrong: -40, hint: -60,
-  hearts: 5, hints: 3, clearBase: 300, clearPerSecond: 2,
-};
+// Twin Vistas — shared constants and the four scene definitions.
+// Panel coordinates: every difference is {id, x, y, r} in the 608x566
+// panel space; the right-hand twin carries the alteration.
 
-// Difference coordinates are panel-local (608x566); the right panel is
-// painted with the alteration. r is the click tolerance radius.
+export const W = 1280;
+export const H = 720;
+export const PANEL = { w: 608, h: 566, y: 80, xs: [16, 656] };
+
+export const INK = '#fdf3e0';
+export const FRAME_A = '#140f2b';
+export const FRAME_B = '#241a45';
+export const PILL = '#2b2140';
+export const GREEN = '#35e08a';
+export const GOLD = '#ffcf5c';
+export const RED = '#ff5d73';
+
+export const SCORE = {
+  find: 150,        // base points per difference found
+  comboStep: 25,    // extra per combo level above the first
+  wrong: 40,        // deducted for a wrong click (and one heart)
+  hint: 60,         // deducted per hint
+  clearBase: 300,   // scene-clear bonus before the time deduction
+  clearPerSec: 2,   // clear bonus lost per second on the scene clock
+};
+export const HEARTS_PER_SCENE = 5;
+export const HINTS_PER_SCENE = 3;
+export const HINT_SECONDS = 2.8;
+
+const d = (id, x, y, r) => ({ id, x, y, r });
+
 export const SCENES = [
   {
-    id: 'reef', name: 'Sunken Temple Reef', accent: '#2ee6c8',
+    id: 'reef',
+    name: 'Sunken Temple Reef',
+    short: 'Reef',
     blurb: 'A drowned temple garden.',
+    accent: '#2ee6c8',
     diffs: [
-      { id: 'turtle', x: 150, y: 150, r: 46 },
-      { id: 'jellyfish', x: 500, y: 118, r: 42 },
-      { id: 'fish-school', x: 382, y: 142, r: 42 },
-      { id: 'idol-eyes', x: 304, y: 292, r: 48 },
-      { id: 'seahorse', x: 92, y: 382, r: 40 },
-      { id: 'coral-fan', x: 538, y: 332, r: 42 },
-      { id: 'amphora', x: 392, y: 384, r: 40 },
-      { id: 'chest', x: 474, y: 478, r: 46 },
-      { id: 'starfish', x: 356, y: 508, r: 38 },
+      d('turtle', 150, 150, 46),
+      d('jellyfish', 500, 118, 42),
+      d('fish-school', 382, 142, 42),
+      d('idol-eyes', 304, 292, 48),
+      d('seahorse', 92, 382, 40),
+      d('coral-fan', 538, 332, 42),
+      d('amphora', 392, 384, 40),
+      d('chest', 474, 478, 46),
+      d('starfish', 356, 508, 38),
     ],
   },
   {
-    id: 'oasis', name: 'Oasis Bazaar', accent: '#ffcf5c',
+    id: 'oasis',
+    name: 'Oasis Bazaar',
+    short: 'Oasis',
     blurb: 'Golden hour at the carpet stalls.',
+    accent: '#ffcf5c',
     diffs: [
-      { id: 'sun', x: 112, y: 92, r: 46 },
-      { id: 'dates', x: 526, y: 216, r: 40 },
-      { id: 'tent-flag', x: 464, y: 172, r: 40 },
-      { id: 'lantern', x: 252, y: 212, r: 40 },
-      { id: 'carpet', x: 322, y: 302, r: 46 },
-      { id: 'camel-saddle', x: 140, y: 394, r: 48 },
-      { id: 'jar', x: 502, y: 432, r: 42 },
-      { id: 'goat', x: 92, y: 502, r: 40 },
-      { id: 'duck', x: 362, y: 482, r: 42 },
+      d('sun', 112, 92, 46),
+      d('dates', 526, 216, 40),
+      d('tent-flag', 464, 172, 40),
+      d('lantern', 252, 212, 40),
+      d('carpet', 322, 302, 46),
+      d('camel-saddle', 140, 394, 48),
+      d('jar', 502, 432, 42),
+      d('goat', 92, 502, 40),
+      d('duck', 362, 482, 42),
     ],
   },
   {
-    id: 'sky', name: 'Sky-Island Workshop', accent: '#b49aff',
+    id: 'sky',
+    name: 'Sky-Island Workshop',
+    short: 'Sky Isles',
     blurb: 'Gears, kites and one tea-loving robot.',
+    accent: '#b49aff',
     diffs: [
-      { id: 'rainbow', x: 304, y: 78, r: 46 },
-      { id: 'airship', x: 168, y: 132, r: 48 },
-      { id: 'vane', x: 556, y: 112, r: 38 },
-      { id: 'sign', x: 332, y: 182, r: 40 },
-      { id: 'windmill', x: 482, y: 214, r: 46 },
-      { id: 'kite', x: 92, y: 302, r: 40 },
-      { id: 'gear', x: 320, y: 332, r: 46 },
-      { id: 'window', x: 432, y: 350, r: 40 },
-      { id: 'waterfall', x: 122, y: 472, r: 42 },
-      { id: 'robot', x: 224, y: 472, r: 44 },
+      d('rainbow', 304, 78, 46),
+      d('airship', 168, 132, 48),
+      d('vane', 556, 112, 38),
+      d('sign', 332, 182, 40),
+      d('windmill', 482, 214, 46),
+      d('kite', 92, 302, 40),
+      d('gear', 320, 332, 46),
+      d('window', 432, 350, 40),
+      d('waterfall', 122, 472, 42),
+      d('robot', 224, 472, 44),
     ],
   },
   {
-    id: 'glasshouse', name: 'Emerald Glasshouse', accent: '#ff8fb3',
+    id: 'glasshouse',
+    name: 'Emerald Glasshouse',
+    short: 'Glasshouse',
     blurb: 'Giant blooms under a glass dome.',
+    accent: '#ff8fb3',
     diffs: [
-      { id: 'rose-window', x: 304, y: 72, r: 42 },
-      { id: 'butterfly', x: 382, y: 122, r: 40 },
-      { id: 'parrot', x: 142, y: 162, r: 44 },
-      { id: 'giant-flower', x: 472, y: 222, r: 48 },
-      { id: 'orchid', x: 182, y: 322, r: 42 },
-      { id: 'hive', x: 540, y: 342, r: 40 },
-      { id: 'pitcher', x: 92, y: 422, r: 42 },
-      { id: 'fountain', x: 304, y: 380, r: 46 },
-      { id: 'watering-can', x: 424, y: 502, r: 40 },
-      { id: 'tortoise', x: 502, y: 502, r: 42 },
+      d('rose-window', 304, 72, 42),
+      d('butterfly', 382, 122, 40),
+      d('parrot', 142, 162, 44),
+      d('giant-flower', 472, 222, 48),
+      d('orchid', 182, 322, 42),
+      d('hive', 540, 342, 40),
+      d('pitcher', 92, 422, 42),
+      d('fountain', 304, 380, 46),
+      d('watering-can', 424, 502, 40),
+      d('tortoise', 502, 502, 42),
     ],
   },
 ];
+
+export const fmtTime = (sec) => {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
